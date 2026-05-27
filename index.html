@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARDSnet PBW / VT Calculator</title>
+
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f7f9fb;
+      margin: 0;
+      padding: 16px;
+      color: #1f2937;
+    }
+
+    .card {
+      max-width: 440px;
+      margin: auto;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: #6b7280;
+      font-size: 14px;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+
+    select,
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      font-size: 18px;
+      background: #ffffff;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .resultBox {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 16px;
+      background: #eef2ff;
+      text-align: center;
+    }
+
+    .pbwValue {
+      font-size: 38px;
+      font-weight: 800;
+      margin: 6px 0;
+      color: #1d4ed8;
+    }
+
+    .unit {
+      font-size: 15px;
+      color: #374151;
+    }
+
+    .vtTable {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 18px;
+      font-size: 15px;
+    }
+
+    .vtTable th,
+    .vtTable td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .vtTable th {
+      background: #f3f4f6;
+      font-weight: 700;
+    }
+
+    .vtTable .target {
+      font-weight: 800;
+      color: #15803d;
+    }
+
+    .formula {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #f9fafb;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #374151;
+    }
+
+    .reminder {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: #fff7ed;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #7c2d12;
+    }
+
+    button {
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px;
+      font-size: 16px;
+      border: none;
+      border-radius: 12px;
+      background: #e5e7eb;
+      cursor: pointer;
+    }
+
+    .footer {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #6b7280;
+      text-align: center;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>🫁 ARDSnet PBW / VT Calculator</h1>
+    <div class="subtitle">
+      依 ARDSnet predicted body weight, PBW 公式計算建議 tidal volume。<br>
+      適用於成人肺保護性通氣設定參考。
+    </div>
+
+    <label for="sex">性別</label>
+    <select id="sex" onchange="calculatePBW()">
+      <option value="">請選擇</option>
+      <option value="male">男 Male</option>
+      <option value="female">女 Female</option>
+    </select>
+
+    <label for="height">身高 cm</label>
+    <input id="height" type="number" inputmode="decimal" placeholder="例如：170" oninput="calculatePBW()" />
+    <div class="hint">請輸入實際身高 cm；VT 以 PBW 計算，不以實際體重計算。</div>
+
+    <div class="resultBox">
+      <div>Predicted Body Weight, PBW</div>
+      <div id="pbwValue" class="pbwValue">--</div>
+      <div class="unit">kg</div>
+    </div>
+
+    <table class="vtTable">
+      <thead>
+        <tr>
+          <th>VT 目標</th>
+          <th>建議 VT</th>
+          <th>臨床用途</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>4 mL/kg</td>
+          <td id="vt4">--</td>
+          <td>較低 VT</td>
+        </tr>
+        <tr>
+          <td class="target">6 mL/kg</td>
+          <td id="vt6" class="target">--</td>
+          <td class="target">ARDSnet 常用起始目標</td>
+        </tr>
+        <tr>
+          <td>8 mL/kg</td>
+          <td id="vt8">--</td>
+          <td>上限參考</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="formula">
+      <strong>PBW 公式</strong><br>
+      男：50 + 0.91 × (身高 cm − 152.4)<br>
+      女：45.5 + 0.91 × (身高 cm − 152.4)
+    </div>
+
+    <div class="reminder">
+      <strong>RT Reminder</strong><br>
+      成人肺保護性通氣建議以 <strong>PBW</strong> 計算 VT，而不是以實際體重計算。  
+      ARDS 常用起始 VT 約 <strong>6 mL/kg PBW</strong>，並依 plateau pressure、driving pressure、pH、PaCO₂、病人同步性與臨床狀況調整。
+    </div>
+
+    <button onclick="clearInputs()">清除數值</button>
+
+    <div class="footer">
+      本工具僅供即時計算與臨床輔助判讀。請勿輸入姓名、病歷號、床號或任何可辨識病人資料。
+    </div>
+  </div>
+
+  <script>
+    function calculatePBW() {
+      const sex = document.getElementById("sex").value;
+      const height = parseFloat(document.getElementById("height").value);
+
+      const pbwValue = document.getElementById("pbwValue");
+      const vt4 = document.getElementById("vt4");
+      const vt6 = document.getElementById("vt6");
+      const vt8 = document.getElementById("vt8");
+
+      if (!sex || !height || height <= 0) {
+        pbwValue.textContent = "--";
+        vt4.textContent = "--";
+        vt6.textContent = "--";
+        vt8.textContent = "--";
+        return;
+      }
+
+      let pbw;
+
+      if (sex === "male") {
+        pbw = 50 + 0.91 * (height - 152.4);
+      } else if (sex === "female") {
+        pbw = 45.5 + 0.91 * (height - 152.4);
+      }
+
+      pbwValue.textContent = pbw.toFixed(1);
+
+      vt4.textContent = Math.round(pbw * 4) + " mL";
+      vt6.textContent = Math.round(pbw * 6) + " mL";
+      vt8.textContent = Math.round(pbw * 8) + " mL";
+    }
+
+    function clearInputs() {
+      document.getElementById("sex").value = "";
+      document.getElementById("height").value = "";
+      calculatePBW();
+    }
+  </script>
+</body>
+</html>
